@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*
 class ApiException(val status: Int, message: String) : RuntimeException(message)
 class StaffNotFoundException(val code: String) : RuntimeException("Staff with code '$code' not found")
 class ConstraintViolationException(message: String) : RuntimeException(message)
+class RequestNotFoundException(val id: Long, val code: String) : RuntimeException("Request with id '$id' and host code '$code' not found")
+class InvalidStatusException() : RuntimeException("Invalid status")
 
 @RestControllerAdvice
 class ApiExceptionHandler {
@@ -21,5 +23,13 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(ConstraintViolationException::class)
     fun handleValidationError(error: ConstraintViolationException): ResponseEntity<Map<String, String>> =
+        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mapOf("error" to error.message!!))
+
+    @ExceptionHandler(RequestNotFoundException::class)
+    fun handleRequestNotFound(error: RequestNotFoundException): ResponseEntity<Map<String, String>> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(mapOf("error" to error.message!!))
+
+    @ExceptionHandler(InvalidStatusException::class)
+    fun handleInvalidStatus(error: InvalidStatusException): ResponseEntity<Map<String, String>> =
         ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mapOf("error" to error.message!!))
 }
