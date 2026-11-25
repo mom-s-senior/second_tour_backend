@@ -10,10 +10,12 @@ interface StaffRepository : JpaRepository<Staff, Long> {
 }
 
 interface PassRequestRepository : JpaRepository<PassRequest, Long> {
-    fun findByHost(host: Staff): List<PassRequest>
+    fun findByHostOrderByValidFromAscIdAsc(host: Staff): List<PassRequest>
 
-    fun findByHostAndStatus(
+    fun findByHostAndStatusOrderByValidFromAscIdAsc(
         host: Staff,
         status: RequestStatus,
     ): List<PassRequest>
+
+    fun findByIdAndHost_Code(id: Long, code: String): PassRequest?
 }
