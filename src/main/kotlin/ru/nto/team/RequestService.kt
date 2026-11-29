@@ -1,10 +1,12 @@
 package ru.nto.team
 
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import java.time.Clock
 import java.time.LocalDateTime
 
 @Service
-class RequestService(private val staffRepository: StaffRepository, private val passRequestRepository: PassRequestRepository, val clock: ClockConfiguration) {
+class RequestService(private val staffRepository: StaffRepository, private val passRequestRepository: PassRequestRepository, val clock: Clock) {
     fun list(code: String, status: String?): List<RequestListDto> {
         val staff = staffRepository.findByCode(code) ?: throw StaffNotFoundException(code)
 
@@ -47,10 +49,11 @@ class RequestService(private val staffRepository: StaffRepository, private val p
             request.updatedAt
         )
     }
+    @Transactional
     fun create(code: String, body: CreateRequestBody): RequestDetailsDto {
         val staff = staffRepository.findByCode(code) ?: throw StaffNotFoundException(code)
         val validated = RequestValidation.validate(body)
-        val now = LocalDateTime.now(clock.clock())
+        val now = LocalDateTime.now(clock)
         val duplicate = passRequestRepository.existsByHostAndPhoneAndStatusInAndValidFromLessThanAndValidToGreaterThan(
             host = staff,
             phone = validated.phone,
@@ -60,7 +63,7 @@ class RequestService(private val staffRepository: StaffRepository, private val p
         )
 
         if (validated.validFrom.isBefore(now)) {
-            throw RequestValidationException(mapOf("error" to "Must be in past"))
+            throw RequestValidationException(mapOf("validFrom" to "Must be in past"))
         }
 
         if (duplicate) {
@@ -77,8 +80,8 @@ class RequestService(private val staffRepository: StaffRepository, private val p
             validTo = validated.validTo,
             status = RequestStatus.PENDING,
             comment = null,
-            createdAt = now,
-            updatedAt = now
+            createdAt = now.withNano(0),
+            updatedAt = now.withNano(0)
         )
 
         val saved: PassRequest = passRequestRepository.save(request)
@@ -97,6 +100,32 @@ class RequestService(private val staffRepository: StaffRepository, private val p
             saved.updatedAt
         )
     }
-    fun cancel(code: String, id: Long): RequestDetailsDto = throw ApiException(501, "Task not implemented")
+    @Transactional
+    fun cancel(code: String, id: Long): RequestDetailsDto{
+        val request = passRequestRepository.findByIdAndHost_Code(id, code) ?: throw RequestNotFoundException(id, code)
+
+        if (request.status != RequestStatus.PENDING) {
+            throw InvalidStatusTransitionException()
+        }
+
+        request.status = RequestStatus.CANCELLED
+        request.updatedAt = LocalDateTime.now(clock).withNano(0)
+
+        val saved = passRequestRepository.save(request)
+
+        return RequestDetailsDto(
+            saved.id,
+            saved.fullName,
+            saved.phone,
+            saved.organization,
+            saved.purpose,
+            saved.validFrom,
+            saved.validTo,
+            saved.status,
+            saved.comment,
+            saved.createdAt,
+            saved.updatedAt
+        )
+    }
     fun decide(id: Long, body: DecisionBody): RequestDetailsDto = throw ApiException(501, "Task not implemented")
 }
