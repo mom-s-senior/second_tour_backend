@@ -8,10 +8,10 @@ import org.springframework.web.bind.annotation.*
 class ApiException(val status: Int, message: String) : RuntimeException(message)
 class StaffNotFoundException(val code: String) : RuntimeException("Staff with code '$code' not found")
 class ConstraintViolationException(message: String) : RuntimeException(message)
-class RequestNotFoundException(val id: Long, val code: String) : RuntimeException("Request with id '$id' and host code '$code' not found")
+class RequestNotFoundException(val id: Long, val code: String) : RuntimeException("Request not found")
 class InvalidStatusException() : RuntimeException("Invalid status")
 class RequestValidationException(val errors: Map<String, String>) : RuntimeException("Validation error")
-class DuplicateException() : RuntimeException("Found duplicate")
+class DuplicateException() : RuntimeException("Duplicate request")
 
 @RestControllerAdvice
 class ApiExceptionHandler {
@@ -36,8 +36,9 @@ class ApiExceptionHandler {
         ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mapOf("error" to error.message!!))
 
     @ExceptionHandler(RequestValidationException::class)
-    fun handleRequestValidationError(error: RequestValidationException): ResponseEntity<Map<String, String>> =
-        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mapOf("error" to error.message!!))
+    fun handleRequestValidationError(error: RequestValidationException):
+            ResponseEntity<Map<String, Map<String, String>>> =
+        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mapOf("error" to error.errors!!))
 
     @ExceptionHandler(DuplicateException::class)
     fun handleDuplicateException(error: DuplicateException): ResponseEntity<Map<String, String>> =
