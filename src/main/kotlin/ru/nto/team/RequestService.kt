@@ -7,7 +7,14 @@ import java.time.LocalDateTime
 
 @Service
 class RequestService(private val staffRepository: StaffRepository, private val passRequestRepository: PassRequestRepository, val clock: Clock) {
+    private fun validateCode(code: String) {
+        if (!code.matches(Regex("^[A-Za-z0-9]{4}$"))) {
+            throw ApiException(400, "Invalid code format")
+        }
+    }
+
     fun list(code: String, status: String?): List<RequestListDto> {
+        validateCode(code)
         val staff = staffRepository.findByCode(code) ?: throw StaffNotFoundException(code)
 
         val requests = if (status == null) {
@@ -33,7 +40,13 @@ class RequestService(private val staffRepository: StaffRepository, private val p
     }
 
     fun details(code: String, id: Long): RequestDetailsDto {
-        val request = passRequestRepository.findByIdAndHost_Code(id, code) ?: throw RequestNotFoundException(id, code)
+        validateCode(code)
+
+        staffRepository.findByCode(code)
+            ?: throw StaffNotFoundException(code)
+
+        val request = passRequestRepository.findByIdAndHost_Code(id, code)
+            ?: throw RequestNotFoundException(id, code)
 
         return RequestDetailsDto(
             request.id,
@@ -51,20 +64,23 @@ class RequestService(private val staffRepository: StaffRepository, private val p
     }
     @Transactional
     fun create(code: String, body: CreateRequestBody): RequestDetailsDto {
+        validateCode(code)
         val staff = staffRepository.findByCode(code) ?: throw StaffNotFoundException(code)
         val validated = RequestValidation.validate(body)
         val now = LocalDateTime.now(clock)
-        val duplicate = passRequestRepository.existsByHostAndPhoneAndStatusInAndValidFromLessThanAndValidToGreaterThan(
+
+        if (validated.validFrom.isBefore(now)) {
+            throw RequestValidationException(mapOf("validFrom" to "Must be in past"))
+        }
+
+        val duplicate = passRequestRepository
+            .existsByHostAndPhoneAndStatusInAndValidFromLessThanAndValidToGreaterThan(
             host = staff,
             phone = validated.phone,
             status = listOf(RequestStatus.PENDING, RequestStatus.APPROVED),
             validTo = validated.validTo,
             validFrom = validated.validFrom
         )
-
-        if (validated.validFrom.isBefore(now)) {
-            throw RequestValidationException(mapOf("validFrom" to "Must be in past"))
-        }
 
         if (duplicate) {
             throw DuplicateException()
@@ -102,7 +118,13 @@ class RequestService(private val staffRepository: StaffRepository, private val p
     }
     @Transactional
     fun cancel(code: String, id: Long): RequestDetailsDto{
-        val request = passRequestRepository.findByIdAndHost_Code(id, code) ?: throw RequestNotFoundException(id, code)
+        validateCode(code)
+
+        staffRepository.findByCode(code)
+            ?: throw StaffNotFoundException(code)
+
+        val request = passRequestRepository.findByIdAndHost_Code(id, code)
+            ?: throw RequestNotFoundException(id, code)
 
         if (request.status != RequestStatus.PENDING) {
             throw InvalidStatusTransitionException()
