@@ -1,4 +1,6 @@
 package ru.nto.team
 
-class ValidatedDecisionRequest {
-}
+data class ValidatedDecisionRequest(
+    val status: RequestStatus,
+    val comment: String?
+)
