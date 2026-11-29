@@ -2,6 +2,7 @@ package ru.nto.team
 
 import jakarta.persistence.Id
 import org.springframework.data.jpa.repository.JpaRepository
+import java.time.LocalDateTime
 
 // TODO: extend JpaRepository only after the corresponding JPA model is connected.
 // These interfaces are intentionally not active Spring Data repositories yet.
@@ -18,4 +19,12 @@ interface PassRequestRepository : JpaRepository<PassRequest, Long> {
     ): List<PassRequest>
 
     fun findByIdAndHost_Code(id: Long, code: String): PassRequest?
+
+    fun existsByHostAndPhoneAndStatusInAndValidFromLessThanAndValidToGreaterThan(
+        host: Staff,
+        phone: String?,
+        status: Collection<RequestStatus>,
+        validTo: LocalDateTime?,
+        validFrom: LocalDateTime?,
+        ): Boolean
 }
