@@ -8,11 +8,12 @@ import org.springframework.web.bind.annotation.*
 class ApiException(val status: Int, message: String) : RuntimeException(message)
 class StaffNotFoundException(val code: String) : RuntimeException("Staff with code '$code' not found")
 class ConstraintViolationException(message: String) : RuntimeException(message)
-class RequestNotFoundException(val id: Long, val code: String) : RuntimeException("Request not found")
+class RequestNotFoundException(val id: Long, val code: String?) : RuntimeException("Request not found")
 class InvalidStatusException() : RuntimeException("Invalid status")
 class RequestValidationException(val errors: Map<String, String>) : RuntimeException("Validation error")
 class DuplicateException() : RuntimeException("Duplicate request")
 class InvalidStatusTransitionException() : RuntimeException("Invalid status transition")
+class DecisionValidationException(val errors: Map<String, String>) : RuntimeException("Validation error")
 
 @RestControllerAdvice
 class ApiExceptionHandler {
@@ -48,4 +49,9 @@ class ApiExceptionHandler {
     @ExceptionHandler(InvalidStatusTransitionException::class)
     fun handleInvalidTransition(error: InvalidStatusTransitionException): ResponseEntity<Map<String, String>> =
         ResponseEntity.status(HttpStatus.CONFLICT).body(mapOf("error" to error.message!!))
+
+    @ExceptionHandler(DecisionValidationException::class)
+    fun handleDecisionValidationException(error: DecisionValidationException):
+            ResponseEntity<Map<String, Map<String, String>>> =
+        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mapOf("error" to error.errors))
 }
