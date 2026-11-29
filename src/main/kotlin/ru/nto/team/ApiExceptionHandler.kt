@@ -12,6 +12,7 @@ class RequestNotFoundException(val id: Long, val code: String) : RuntimeExceptio
 class InvalidStatusException() : RuntimeException("Invalid status")
 class RequestValidationException(val errors: Map<String, String>) : RuntimeException("Validation error")
 class DuplicateException() : RuntimeException("Duplicate request")
+class InvalidStatusTransitionException() : RuntimeException("Invalid status transition")
 
 @RestControllerAdvice
 class ApiExceptionHandler {
@@ -42,5 +43,9 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(DuplicateException::class)
     fun handleDuplicateException(error: DuplicateException): ResponseEntity<Map<String, String>> =
+        ResponseEntity.status(HttpStatus.CONFLICT).body(mapOf("error" to error.message!!))
+
+    @ExceptionHandler(InvalidStatusTransitionException::class)
+    fun handleInvalidTransition(error: InvalidStatusTransitionException): ResponseEntity<Map<String, String>> =
         ResponseEntity.status(HttpStatus.CONFLICT).body(mapOf("error" to error.message!!))
 }
