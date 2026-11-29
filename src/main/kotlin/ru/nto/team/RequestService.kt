@@ -127,5 +127,33 @@ class RequestService(private val staffRepository: StaffRepository, private val p
             saved.updatedAt
         )
     }
-    fun decide(id: Long, body: DecisionBody): RequestDetailsDto = throw ApiException(501, "Task not implemented")
+    @Transactional
+    fun decide(id: Long, body: DecisionBody): RequestDetailsDto {
+        val request = passRequestRepository.findById(id).orElseThrow { RequestNotFoundException(id, null) }
+        val validated = DecisionValidation.validate(body)
+
+        if (request.status != RequestStatus.PENDING) {
+            throw InvalidStatusTransitionException()
+        }
+
+        request.status = validated.status
+        request.comment = validated.comment
+        request.updatedAt = LocalDateTime.now(clock).withNano(0)
+
+        val saved = passRequestRepository.save(request)
+
+        return RequestDetailsDto(
+            saved.id,
+            saved.fullName,
+            saved.phone,
+            saved.organization,
+            saved.purpose,
+            saved.validFrom,
+            saved.validTo,
+            saved.status,
+            saved.comment,
+            saved.createdAt,
+            saved.updatedAt
+        )
+    }
 }
