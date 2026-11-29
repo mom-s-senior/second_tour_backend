@@ -1,10 +1,12 @@
 package ru.nto.team
 
-data class ValidatedCreateResponse(
+import java.time.LocalDateTime
+
+data class ValidatedCreateRequest(
     val fullName: String,
     val phone: String,
-    val organization: String,
+    val organization: String?,
     val purpose: String,
-    val validFrom: String,
-    val validTo: String
+    val validFrom: LocalDateTime,
+    val validTo: LocalDateTime
 )
