@@ -10,7 +10,7 @@ object RequestValidation {
         .ofPattern("uuuu-MM-dd'T'HH:mm:ss")
         .withResolverStyle(ResolverStyle.STRICT)
 
-    fun validate(body: CreateRequestBody): ValidatedCreateRequest {
+    fun validate(body: CreateRequestBody, now: LocalDateTime): ValidatedCreateRequest {
         val errors = mutableMapOf<String, String>()
 
         val fullName = body.fullName?.trim()
@@ -22,6 +22,10 @@ object RequestValidation {
 
         val validFrom = parseDate(body.validFrom?.trim(), "validFrom", errors)
         val validTo = parseDate(body.validTo?.trim(), "validTo", errors)
+
+        if (validFrom != null && validFrom.isBefore(now)) {
+            errors["validFrom"] = "Must not be in the past"
+        }
 
         if (validFrom != null && validTo != null) {
             if (validFrom.toLocalDate() != validTo.toLocalDate()) {

@@ -7,10 +7,8 @@ import org.springframework.web.bind.annotation.*
 @RestController
 class StaffController(private val service: StaffService) {
     @GetMapping("/api/{code}/auth")
-    @Validated
     fun profile(
         @PathVariable
-        @Pattern(regexp = "^[A-Za-z0-9]{4}$")
         code: String
     ) = service.profile(code)
 }

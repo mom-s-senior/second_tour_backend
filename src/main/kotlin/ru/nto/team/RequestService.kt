@@ -66,12 +66,8 @@ class RequestService(private val staffRepository: StaffRepository, private val p
     fun create(code: String, body: CreateRequestBody): RequestDetailsDto {
         validateCode(code)
         val staff = staffRepository.findByCode(code) ?: throw StaffNotFoundException(code)
-        val validated = RequestValidation.validate(body)
         val now = LocalDateTime.now(clock)
-
-        if (validated.validFrom.isBefore(now)) {
-            throw RequestValidationException(mapOf("validFrom" to "Must be in past"))
-        }
+        val validated = RequestValidation.validate(body, now)
 
         val duplicate = passRequestRepository
             .existsByHostAndPhoneAndStatusInAndValidFromLessThanAndValidToGreaterThan(

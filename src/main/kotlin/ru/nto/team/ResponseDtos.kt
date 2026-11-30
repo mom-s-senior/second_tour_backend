@@ -9,7 +9,7 @@ class ProfileDto(
 
 class RequestListDto(
     val id: Long,
-    val name: String,
+    val fullName: String,
     @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss") val validFrom: LocalDateTime,
     @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss") val validTo: LocalDateTime,
     val status: RequestStatus
@@ -17,7 +17,7 @@ class RequestListDto(
 
 class RequestDetailsDto(
     val id: Long,
-    val name: String,
+    val fullName: String,
     val phone: String,
     val organization: String?,
     val purpose: String,
