@@ -5,8 +5,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 
 class ApiException(val status: Int, message: String) : RuntimeException(message)
-class StaffNotFoundException(val code: String) : RuntimeException("Staff with code '$code' not found")
-class ConstraintViolationException(message: String) : RuntimeException(message)
+class StaffNotFoundException(val code: String) : RuntimeException("Unauthorized")
+class ConstraintViolationException(message: String) : RuntimeException("Invalid code format")
 class RequestNotFoundException(val id: Long, val code: String?) : RuntimeException("Request not found")
 class InvalidStatusException() : RuntimeException("Invalid status")
 class RequestValidationException(val errors: Map<String, String>) : RuntimeException("Validation error")

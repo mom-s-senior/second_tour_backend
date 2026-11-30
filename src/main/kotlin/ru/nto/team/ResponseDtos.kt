@@ -4,24 +4,23 @@ import com.fasterxml.jackson.annotation.JsonFormat
 import java.time.LocalDateTime
 
 class ProfileDto(
-    val id: Long,
-    val fullName: String
+    val name: String
 )
 
 class RequestListDto(
     val id: Long,
-    val fullName: String,
-    @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss ") val validFrom: LocalDateTime,
-    @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss ") val validTo: LocalDateTime,
+    val name: String,
+    @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss") val validFrom: LocalDateTime,
+    @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss") val validTo: LocalDateTime,
     val status: RequestStatus
 )
 
 class RequestDetailsDto(
     val id: Long,
-    val fullName: String?,
-    val phone: String?,
+    val name: String,
+    val phone: String,
     val organization: String?,
-    val purpose: String?,
+    val purpose: String,
     @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss")
     val validFrom: LocalDateTime,
     @field:JsonFormat("yyyy-MM-dd'T'HH:mm:ss")
